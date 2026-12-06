@@ -106,6 +106,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 
 /* phone */
+.phone.shot{padding:7px;overflow:hidden}
+.phone.shot img{width:100%;height:100%;object-fit:cover;border-radius:calc(clamp(28px,3.2vw,46px) - 8px)}
+.btn--line{background:none;color:var(--ink);border:1.5px solid var(--ink);margin-left:8px}
+.card__tag img{width:22px;height:22px;border-radius:6px}
 .phone{width:clamp(180px,22vw,300px);aspect-ratio:9/19;border-radius:clamp(28px,3.2vw,46px);background:#0d0d0d;padding:10px;box-shadow:0 40px 80px -20px rgba(0,0,0,.45),inset 0 0 0 2px #2a2a2a;transform:rotate(-6deg);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .card:hover .phone{transform:rotate(0) translateY(-10px) scale(1.03)}
 @media (max-width:820px){.phone{width:clamp(130px,34vw,190px)}}
@@ -226,7 +230,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <p class="manifesto" id="manifesto">Né en 2026, Studio Nobrayn conçoit, design et développe ses propres applications mobiles, en toute indépendance. Notre obsession : des apps qui font <span class="hl">une chose</span>, parfaitement, sans jamais vous faire réfléchir.</p>
     <div class="stats">
       <div class="stat rv"><b>2026</b><span>Année de création</span></div>
-      <div class="stat rv"><b id="statApps">4</b><span>Applications disponibles</span></div>
+      <div class="stat rv"><b id="statApps">4</b><span>Jeux en développement</span></div>
       <div class="stat rv"><b>0</b><span>Mode d'emploi nécessaire</span></div>
     </div>
   </section>
@@ -268,35 +272,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    ios / android : liens vers les stores (laisser "#" si pas encore dispo)
    ========================================================= */
 const APPS = [
-  { name:"Pulso", tag:"Habitudes", color:"#ff6a3d", progress:72, stat:"72%",
-    pitch:"Vos bonnes habitudes, en un seul geste par jour.",
-    desc:"Pulso transforme vos routines en petites victoires quotidiennes. Un tap pour valider, des séries qui motivent, et zéro écran superflu.",
-    features:["Validation en un tap","Séries & statistiques","Rappels intelligents","Widgets écran d'accueil"],
-    ios:"#", android:"#" },
-  { name:"Driftly", tag:"Sommeil", color:"#8f7bff", progress:45, stat:"7h42",
-    pitch:"S'endormir sans y penser.",
-    desc:"Des paysages sonores génératifs qui s'adaptent à votre rythme pour vous accompagner jusqu'au sommeil, puis s'éteignent tout seuls.",
-    features:["Sons génératifs","Minuteur automatique","Suivi des nuits","Mode hors-ligne"],
-    ios:"#", android:"#" },
-  { name:"Kadence", tag:"Running", color:"#d4ff3a", progress:88, stat:"5,2k",
-    pitch:"Le coach de course qui parle peu, mais bien.",
-    desc:"Kadence vous donne le bon rythme au bon moment, avec des plans qui s'ajustent à vos sorties. Vous courez, l'app s'occupe du reste.",
-    features:["Plans adaptatifs","Guidage audio","Synchronisation montre","Défis entre amis"],
-    ios:"#", android:"#" },
-  { name:"Mōno", tag:"Budget", color:"#3fe0c5", progress:30, stat:"312€",
-    pitch:"Un budget. Une couleur. C'est tout.",
-    desc:"Mōno vous dit combien vous pouvez dépenser aujourd'hui, sans tableaux ni catégories interminables. Le budget, enfin lisible.",
-    features:["Reste à dépenser du jour","Saisie en 2 secondes","Objectifs d'épargne","Données chiffrées sur l'appareil"],
-    ios:"#", android:"#" }
+  { name:"Cinder", slug:"cinder", tag:"Jeu de cartes", color:"#ff8a3d", shot:"cinder/img/shot-accueil.webp", icon:"cinder/img/icone.webp",
+    pitch:"Le jeu de cartes de la taverne. Tire une carte, allume la mèche.",
+    desc:"192 cartes peintes à la main, six familles, neuf héros. Chaque partie se gagne à la ruse, pas au portefeuille : place tes créatures, gère tes braises et passe voir Bram au Comptoir.",
+    features:["192 cartes illustrées","9 héros, 9 pouvoirs","Le Conte, le Classé, le jeu en ligne","Tout se gagne en jouant"] },
+  { name:"Magnetic", slug:"magnetic", tag:"Puzzle", color:"#2ee6ff", shot:"magnetic/img/shot-niveau23.webp", icon:"magnetic/img/icone.webp",
+    pitch:"Un aimant. Une bille. Un geste.",
+    desc:"Un puzzle minimaliste au néon : tu ne bouges jamais les billes, tu bouges le champ. Compris en 10 secondes, certains niveaux résistent de longues minutes.",
+    features:["75 niveaux, 15 chapitres","Zéro hasard","Indice et annulation","Chaque niveau vérifié par ordinateur"] },
+  { name:"Ombreval", slug:"ombreval", tag:"MMORPG tactique", color:"#9ad66b", shot:"ombreval/img/shot-monde.webp", icon:"ombreval/img/icone.webp",
+    pitch:"Un MMORPG idéal pour les plus grands rêveurs… et les plus grands farmers.",
+    desc:"Un monde ouvert en 3D isométrique, façon jouet, qui se joue dans le navigateur. Combats au tour par tour, six régions, six donjons, des métiers et des panoplies à compléter.",
+    features:["Combat tactique au tour par tour","6 régions, 6 donjons","2 classes","Gratuit, sans pay-to-win"] }
 ];
 
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,"0");
-const phone = a => `<div class="phone" style="--c:${a.color};--p:${a.progress}%"><div class="screen">
-  <div class="s-top"><b>${a.name}</b><i></i></div>
-  <div class="s-ring"><span>${a.stat}</span></div>
-  <div class="s-rows"><div class="s-row"><i></i><b></b></div><div class="s-row"><i></i><b></b></div><div class="s-row"><i></i><b></b></div></div>
-  <div class="s-cta"></div></div></div>`;
+const phone = a => `<div class="phone shot"><img src="${a.shot}" alt="${a.name}" loading="lazy"></div>`;
 
 /* marquee */
 const mq = APPS.map(a=>a.name).concat(["Studio Nobrayn","Apps mobiles"]).map(t=>`<span>${t} ✦</span>`).join("");
@@ -311,6 +303,7 @@ $("#track").innerHTML = APPS.map((a,i)=>`
       <h3 class="card__name">${a.name}</h3>
       <p class="card__pitch">${a.pitch}</p>
       <span class="btn">Découvrir l'app <span>→</span></span>
+      <a class="btn btn--line" href="${a.slug}/" onclick="event.stopPropagation()">Page complète</a>
     </div>
     <div class="card__visual">${phone(a)}</div>
   </article>`).join("");
@@ -408,8 +401,7 @@ function openApp(i,ev){
       <p class="detail__desc">${a.desc}</p>
       <ul class="feats">${a.features.map(f=>`<li>${f}</li>`).join("")}</ul>
       <div class="stores">
-        <a class="store" href="${a.ios}" target="_blank" rel="noopener"><small>Télécharger sur</small><b>App Store</b></a>
-        <a class="store" href="${a.android}" target="_blank" rel="noopener"><small>Disponible sur</small><b>Google Play</b></a>
+        <a class="store" href="${a.slug}/"><small>Tout savoir sur</small><b>${a.name} →</b></a>
       </div>
     </div>
     <div class="detail__visual">${phone(a)}</div>`;

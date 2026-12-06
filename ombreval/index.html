@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ombreval — MMORPG tactique · Studio Nobrayn</title>
+<meta name="description" content="Ombreval, un MMORPG tactique au tour par tour en monde ouvert isométrique, jouable dans le navigateur sur PC et mobile. Gratuit, sans pay-to-win.">
+<meta name="theme-color" content="#08140c">
+<link rel="icon" href="img/icone.webp">
+<meta property="og:title" content="Ombreval · Studio Nobrayn">
+<meta property="og:description" content="Ombreval, un MMORPG tactique au tour par tour en monde ouvert isométrique, jouable dans le navigateur sur PC et mobile. Gratuit, sans pay-to-win.">
+<meta property="og:image" content="img/icone.webp">
+<link rel="preload" href="../fonts/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Unbounded';src:url('../fonts/unbounded-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Unbounded';src:url('../fonts/unbounded-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Unbounded';src:url('../fonts/unbounded-latin-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('../fonts/space-grotesk-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('../fonts/space-grotesk-latin-500-normal.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('../fonts/space-grotesk-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--bg:#08140c;--fg:#eef5e6;--muted:#9db39a;--accent:#ffc94a;--glow:rgba(255,201,74,.5);--hero-bg:linear-gradient(90deg,rgba(8,20,12,.9) 30%,rgba(8,20,12,.3)),url('img/pc-monde.webp') center/cover;--hero-filter:blur(5px)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::selection{background:var(--accent);color:var(--bg)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+.display{font-family:'Unbounded',sans-serif;font-weight:800;letter-spacing:-.05em;line-height:.9;text-transform:uppercase}
+.kicker{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.kicker::before{content:"";width:26px;height:2px;background:var(--accent)}
+h2.title{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(34px,5.4vw,78px);letter-spacing:-.05em;line-height:.95;text-transform:uppercase;margin-bottom:26px}
+h2.title em{font-style:normal;color:var(--accent)}
+.lead{font-size:clamp(17px,1.5vw,21px);line-height:1.55;color:var(--muted);max-width:640px}
+section{position:relative;padding:clamp(80px,11vw,150px) 0}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-2%,4%)}100%{transform:translate(0,0)}}
+
+/* header */
+.header{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(20px,3vw,40px);transition:background .4s,backdrop-filter .4s}
+.header.scrolled{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-family:'Unbounded',sans-serif;font-weight:800;font-size:16px;letter-spacing:-.03em;white-space:nowrap}
+.appnav{display:flex;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:4px}
+.appnav a{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:7px 14px 7px 7px;border-radius:99px;transition:background .3s,color .3s;color:var(--muted)}
+.appnav a img{width:24px;height:24px;border-radius:7px}
+.appnav a:hover{color:var(--fg);background:rgba(255,255,255,.08)}
+.appnav a.on{background:var(--accent);color:var(--bg)}
+@media (max-width:720px){.appnav a span{display:none}.appnav a{padding:5px}.logo{font-size:14px}}
+
+/* hero */
+.hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px 0 70px;overflow:hidden}
+.hero__bg{position:absolute;inset:-20px;background:var(--hero-bg);z-index:0;filter:var(--hero-filter,none)}
+.hero__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,var(--bg))}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
+.hero__icon{width:96px;height:96px;border-radius:24px;box-shadow:0 20px 50px -10px var(--glow);margin-bottom:26px;animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.hero__name{font-size:clamp(42px,5.8vw,112px);margin-bottom:22px;white-space:nowrap}
+.hero__name span{display:inline-block;opacity:0;transform:translateY(60%) rotate(6deg);animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.hero__tag{font-family:'Unbounded',sans-serif;font-weight:600;font-size:clamp(18px,2vw,28px);letter-spacing:-.03em;line-height:1.2;margin-bottom:18px;max-width:560px}
+.hero__txt{color:var(--muted);font-size:clamp(16px,1.3vw,19px);max-width:520px;margin-bottom:30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px}
+.chip{border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;background:rgba(255,255,255,.04)}
+.chip b{color:var(--accent)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:12px;border-radius:99px;padding:16px 26px;font-weight:700;font-size:15px;transition:transform .3s,gap .3s,box-shadow .3s}
+.btn--main{background:var(--accent);color:var(--bg);box-shadow:0 14px 40px -12px var(--glow)}
+.btn--main:hover{gap:20px;transform:translateY(-2px)}
+.btn--ghost{border:1.5px solid rgba(255,255,255,.25)}
+.btn--ghost:hover{border-color:var(--accent);color:var(--accent)}
+.store{display:inline-flex;align-items:center;gap:10px;border:1.5px dashed rgba(255,255,255,.25);border-radius:14px;padding:10px 16px;font-size:13px;color:var(--muted)}
+.store b{color:var(--fg);display:block;font-size:15px}
+.phones{position:relative;height:min(78vh,720px);display:flex;justify-content:center;align-items:center}
+.phone{position:absolute;width:clamp(170px,17vw,260px);aspect-ratio:390/844;border-radius:clamp(26px,2.6vw,40px);background:#050505;padding:8px;box-shadow:0 50px 90px -30px rgba(0,0,0,.8),0 0 0 1.5px rgba(255,255,255,.12);overflow:hidden;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.phone img{width:100%;height:100%;object-fit:cover;border-radius:calc(clamp(26px,2.6vw,40px) - 8px)}
+.phone::after{content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);width:30%;height:16px;border-radius:99px;background:#050505}
+.phones .p1{transform:translate(-62%,6%) rotate(-10deg);z-index:1;opacity:0;animation:pin 1.1s .25s cubic-bezier(.2,.8,.2,1) forwards;--t:translate(-62%,6%) rotate(-10deg)}
+.phones .p2{z-index:3;transform:translateY(-3%);opacity:0;animation:pin 1.1s .1s cubic-bezier(.2,.8,.2,1) forwards;--t:translateY(-3%)}
+.phones .p3{transform:translate(62%,8%) rotate(9deg);z-index:2;opacity:0;animation:pin 1.1s .4s cubic-bezier(.2,.8,.2,1) forwards;--t:translate(62%,8%) rotate(9deg)}
+@keyframes pin{from{opacity:0;transform:translateY(30%) scale(.9)}to{opacity:1;transform:var(--t)}}
+.scrollhint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollhint i{width:1.5px;height:40px;background:linear-gradient(var(--accent),transparent);animation:drip 1.8s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr}
+  .phones{height:440px;order:-1;margin-top:10px}
+  .phone{width:150px}
+  .hero__icon{width:72px;height:72px;border-radius:18px;margin-bottom:18px}
+}
+
+/* marquee */
+.marquee{background:var(--accent);color:var(--bg);overflow:hidden;white-space:nowrap;padding:16px 0;transform:rotate(-1.6deg) scale(1.03);position:relative;z-index:4}
+.marquee__t{display:inline-flex;animation:marq 26s linear infinite}
+.marquee__t span{font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(18px,2.4vw,32px);text-transform:uppercase;letter-spacing:-.03em;padding-right:34px}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* intro + stats */
+.intro .wrap{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:start}
+.intro .wrap.stw{display:block}
+.quote{font-family:'Unbounded',sans-serif;font-weight:600;font-size:clamp(24px,3vw,44px);line-height:1.12;letter-spacing:-.04em}
+.quote .w{opacity:.16;transition:opacity .3s}
+.quote .w.on{opacity:1}
+.quote em{font-style:normal;color:var(--accent)}
+.intro p.lead+p.lead{margin-top:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);border-radius:24px;overflow:hidden;margin-top:clamp(60px,8vw,100px)}
+.stat{background:var(--bg);padding:30px 24px}
+.stat b{display:block;font-family:'Unbounded',sans-serif;font-weight:800;font-size:clamp(38px,5vw,72px);letter-spacing:-.06em;line-height:1;color:var(--accent)}
+.stat span{display:block;margin-top:10px;color:var(--muted);font-size:15px}
+@media (max-width:820px){.intro .wrap{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* gallery */
+.gal{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px clamp(20px,4vw,48px) 40px;scrollbar-width:none;cursor:grab}
+.gal::-webkit-scrollbar{display:none}
+.gal.drag{cursor:grabbing;scroll-snap-type:none}
+.gal figure{flex:0 0 auto;scroll-snap-align:center;text-align:center}
+.gal .phone{position:relative;width:clamp(200px,22vw,270px);transform:none;transition:transform .5s}
+.gal figure:hover .phone{transform:translateY(-10px) rotate(-1.5deg)}
+.gal figcaption{margin-top:16px;font-size:14px;font-weight:600;color:var(--muted)}
+.gal figcaption b{display:block;color:var(--fg);font-family:'Unbounded',sans-serif;font-size:15px;letter-spacing:-.02em;margin-bottom:2px}
+.galnav{display:flex;gap:10px;justify-content:flex-end;margin-top:-10px;margin-bottom:24px}
+.galnav button{width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);background:none;color:var(--fg);font-size:20px;cursor:pointer;transition:background .3s,color .3s}
+.galnav button:hover{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.headrow{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+
+/* desktop frame */
+.browser{border-radius:18px;overflow:hidden;box-shadow:0 60px 120px -40px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.1);background:#111;margin-top:40px}
+.browser__bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#1b1b1b}
+.browser__bar i{width:11px;height:11px;border-radius:50%;background:#444}
+.browser__bar i:nth-child(1){background:#ff5f57}.browser__bar i:nth-child(2){background:#febc2e}.browser__bar i:nth-child(3){background:#28c840}
+.browser__url{margin-left:14px;font-size:12px;color:#888;background:#262626;border-radius:8px;padding:5px 14px}
+.browser__view{position:relative;aspect-ratio:16/10;overflow:hidden}
+.browser__view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s,transform 6s ease-out;transform:scale(1.04)}
+.browser__view img.on{opacity:1;transform:scale(1)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.tabs button{border:1.5px solid rgba(255,255,255,.18);background:none;color:var(--muted);border-radius:99px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s}
+.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* features */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
+.feat{border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:30px 26px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));position:relative;overflow:hidden;transition:transform .5s,border-color .5s}
+.feat:hover{transform:translateY(-6px);border-color:var(--accent)}
+.feat::before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:var(--accent);filter:blur(80px);opacity:0;top:-60px;right:-60px;transition:opacity .5s}
+.feat:hover::before{opacity:.25}
+.feat__ic{font-size:30px;margin-bottom:22px;display:block}
+.feat h3{font-family:'Unbounded',sans-serif;font-weight:600;font-size:19px;letter-spacing:-.03em;margin-bottom:10px}
+.feat p{color:var(--muted);font-size:15px}
+@media (max-width:900px){.feats{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.feats{grid-template-columns:1fr}}
+
+/* tiles (art, sprites, heroes) */
+.tiles{display:grid;gap:14px;margin-top:46px}
+.tile{position:relative;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:transform .5s}
+.tile:hover{transform:translateY(-6px) rotate(-1deg)}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:13px;font-weight:600;color:#fff}
+.tile figcaption b{display:block;font-family:'Unbounded',sans-serif;font-size:14px;letter-spacing:-.02em}
+
+/* timeline */
+.tl{position:relative;margin-top:60px;padding-left:44px}
+.tl::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.1)}
+.tl__fill{position:absolute;left:11px;top:6px;width:2px;background:var(--accent);height:0;box-shadow:0 0 18px var(--accent)}
+.tl__item{position:relative;padding-bottom:46px}
+.tl__item::before{content:"";position:absolute;left:-40px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid rgba(255,255,255,.25);transition:all .4s}
+.tl__item.in::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tl__date{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:6px}
+.tl__item h3{font-family:'Unbounded',sans-serif;font-weight:600;font-size:clamp(19px,2vw,26px);letter-spacing:-.03em;margin-bottom:10px}
+.tl__item ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.tl__item li{font-size:14px;border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:6px 12px;color:var(--muted)}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:46px}
+.road div{border-radius:22px;padding:26px;border:1.5px dashed rgba(255,255,255,.2);position:relative}
+.road small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+.road h3{font-family:'Unbounded',sans-serif;font-weight:600;font-size:18px;letter-spacing:-.03em;margin:10px 0 8px}
+.road p{color:var(--muted);font-size:15px}
+@media (max-width:820px){.road{grid-template-columns:1fr}}
+
+/* outro */
+.outro{text-align:center;overflow:hidden}
+.outro .display{font-size:clamp(46px,9vw,150px)}
+.outro .display em{font-style:normal;color:var(--accent)}
+.outro p{margin:24px auto 36px;max-width:560px;color:var(--muted);font-size:18px}
+.others{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:80px;text-align:left}
+.other{display:flex;align-items:center;gap:18px;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:18px;transition:border-color .3s,transform .3s}
+.other:hover{border-color:var(--accent);transform:translateY(-4px)}
+.other img{width:64px;height:64px;border-radius:16px}
+.other b{font-family:'Unbounded',sans-serif;font-size:18px;letter-spacing:-.03em;display:block}
+.other span{color:var(--muted);font-size:14px}
+@media (max-width:640px){.others{grid-template-columns:1fr}}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:30px clamp(20px,3vw,40px);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid rgba(255,255,255,.08)}
+.foot a:hover{color:var(--fg)}
+
+/* reveal + lightbox */
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s,transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:grid;place-items:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .4s;cursor:zoom-out}
+.lb.open{opacity:1;pointer-events:auto}
+.lb img{max-height:92vh;max-width:92vw;border-radius:18px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+[data-zoom]{cursor:zoom-in}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.phones .phone{opacity:1}}
+
+
+.cls{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+.cl{display:flex;align-items:center;gap:24px;border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:26px;background:radial-gradient(circle at 20% 50%,rgba(255,214,90,.14),transparent 60%)}
+.cl img{width:clamp(110px,12vw,160px);filter:drop-shadow(0 20px 20px rgba(0,0,0,.4));animation:bob 4s ease-in-out infinite}
+.cl:nth-child(2) img{animation-delay:-2s}
+.cl small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--accent)}
+.cl h3{font-family:'Unbounded',sans-serif;font-size:clamp(24px,2.6vw,36px);letter-spacing:-.04em;margin:6px 0 10px}
+.cl p{color:var(--muted)}
+.zn{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}
+.z{position:relative;border-radius:22px;padding:24px;overflow:hidden;border:1px solid color-mix(in srgb,var(--zc) 35%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--zc) 22%,transparent),transparent 70%)}
+.z b{font-family:'Unbounded',sans-serif;font-size:13px;color:var(--zc)}
+.z h3{font-family:'Unbounded',sans-serif;font-size:19px;letter-spacing:-.03em;margin:22px 0 6px}
+.z span{color:var(--muted);font-size:14px}
+.mons{display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-top:36px}
+.mons.boss{grid-template-columns:repeat(6,1fr);margin-top:20px}
+.mon{text-align:center;border-radius:18px;padding:14px 6px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);transition:transform .4s,background .4s}
+.mon:hover{transform:translateY(-8px);background:rgba(255,214,90,.08)}
+.mon img{margin:0 auto;height:clamp(80px,9vw,120px);width:auto;max-width:100%;object-fit:contain}
+.boss .mon img{height:clamp(110px,14vw,190px)}
+.mon figcaption{font-size:12px;font-weight:700;margin-top:8px}
+@media (max-width:900px){.cls{grid-template-columns:1fr}.zn{grid-template-columns:1fr 1fr}.mons{grid-template-columns:repeat(5,1fr)}.mons.boss{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.zn{grid-template-columns:1fr}.mons{grid-template-columns:repeat(3,1fr)}}
+
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="header">
+  <a href="../" class="logo">← Studio Nobrayn</a>
+  <nav class="appnav" aria-label="Nos apps"><a href="../cinder/" class=""><img src="../cinder/img/icone.webp" alt=""><span>Cinder</span></a><a href="../magnetic/" class=""><img src="../magnetic/img/icone.webp" alt=""><span>Magnetic</span></a><a href="../ombreval/" class="on"><img src="../ombreval/img/icone.webp" alt=""><span>Ombreval</span></a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero__bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <img class="hero__icon" src="img/icone.webp" alt="Icône de Ombreval">
+      <h1 class="hero__name display"><span style="animation-delay:0.00s">O</span><span style="animation-delay:0.05s">m</span><span style="animation-delay:0.10s">b</span><span style="animation-delay:0.15s">r</span><span style="animation-delay:0.20s">e</span><span style="animation-delay:0.25s">v</span><span style="animation-delay:0.30s">a</span><span style="animation-delay:0.35s">l</span></h1>
+      <p class="hero__tag">Un MMORPG idéal pour les plus grands rêveurs… <span style="color:var(--accent)">et les plus grands farmers.</span></p>
+      <p class="hero__txt">Un monde ouvert en 3D isométrique, façon jouet, qui se joue directement dans ton navigateur. Rien à télécharger, rien à installer : tu cliques et tu joues.</p>
+      <div class="chips"><span class="chip"><b>✦</b> MMORPG tactique</span><span class="chip"><b>✦</b> Navigateur, PC & mobile</span><span class="chip"><b>✦</b> Bêta privée</span></div>
+      <div class="ctas"><a class="btn btn--main" href="mailto:contact@studio-nobrayn.fr?subject=B%C3%AAta%20Ombreval">Rejoindre la bêta <span>→</span></a><a class="btn btn--ghost" href="#images">Voir le jeu</a></div>
+    </div>
+    <div class="phones"><div class="phone p1" data-zoom="img/shot-classes.webp"><img src="img/shot-classes.webp" alt="Ombreval" loading="lazy"></div><div class="phone p2" data-zoom="img/shot-monde.webp"><img src="img/shot-monde.webp" alt="Ombreval" loading="lazy"></div><div class="phone p3" data-zoom="img/shot-combat.webp"><img src="img/shot-combat.webp" alt="Ombreval" loading="lazy"></div></div>
+  </div>
+  <div class="scrollhint"><i></i>Découvrir</div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee__t"><span>Tour par tour ✦</span><span>Monde ouvert ✦</span><span>Six régions ✦</span><span>Six donjons ✦</span><span>Métiers ✦</span><span>Panoplies ✦</span><span>Sans pay-to-win ✦</span><span>Tour par tour ✦</span><span>Monde ouvert ✦</span><span>Six régions ✦</span><span>Six donjons ✦</span><span>Métiers ✦</span><span>Panoplies ✦</span><span>Sans pay-to-win ✦</span></div></div>
+
+<section class="intro"><div class="wrap">
+  <div>
+    <p class="kicker rv">Le jeu</p>
+    <p class="quote">Ici, la victoire se gagne <em>à la tactique</em>, pas au hasard.</p>
+  </div>
+  <div class="rv"><p class="lead">Chaque affrontement se joue au tour par tour, sur une grille qui se forme là où tu te trouves. Points d'action, points de mouvement, ligne de vue, placement : chaque décision compte.</p><p class="lead">Entre deux combats, explore six régions, récolte, fabrique, complète tes panoplies et remplis ton bestiaire. Ici, chaque combat, chaque récolte et chaque objet te fait progresser.</p><p class="lead"><b style='color:var(--fg)'>Ombreval est gratuit, sans pay-to-win :</b> aucune puissance ne s'achète.</p></div>
+</div>
+<div class="wrap stw"><div class="stats"><div class="stat rv"><b data-count="6" data-suf="">0</b><span>régions</span></div><div class="stat rv"><b data-count="6" data-suf="">0</b><span>donjons en instance</span></div><div class="stat rv"><b data-count="15" data-suf="">0</b><span>créatures et seigneurs</span></div><div class="stat rv"><b data-count="93" data-suf="">0</b><span>objets à collectionner</span></div></div></div>
+</section>
+
+<section class="shots" id="images" style="padding-top:0">
+  <div class="wrap"><div class="headrow"><div><p class="kicker rv">En images</p><h2 class="title rv">Bienvenue à <em>Bourg-Clochette</em></h2></div>
+  <div class="galnav"><button data-d="-1" aria-label="Précédent">←</button><button data-d="1" aria-label="Suivant">→</button></div></div></div>
+  <div class="gal"><figure><div class="phone " data-zoom="img/shot-titre.webp"><img src="img/shot-titre.webp" alt="L&#x27;écran titre" loading="lazy"></div><figcaption><b>L&#x27;écran titre</b>Saison 1 : L&#x27;Éveil des Éclats</figcaption></figure><figure><div class="phone " data-zoom="img/shot-classes.webp"><img src="img/shot-classes.webp" alt="Ta classe" loading="lazy"></div><figcaption><b>Ta classe</b>Lamebrise ou Sylvoracle</figcaption></figure><figure><div class="phone " data-zoom="img/shot-monde.webp"><img src="img/shot-monde.webp" alt="Le monde" loading="lazy"></div><figcaption><b>Le monde</b>Le village de départ et ses habitants</figcaption></figure><figure><div class="phone " data-zoom="img/shot-combat.webp"><img src="img/shot-combat.webp" alt="Le combat" loading="lazy"></div><figcaption><b>Le combat</b>La grille se forme sous tes pieds</figcaption></figure></div>
+</section>
+
+<section class="pcshow"><div class="wrap">
+  <p class="kicker rv">Aussi sur ordinateur</p>
+  <h2 class="title rv">Sur PC, <em>tout le monde en grand</em></h2>
+  <p class="lead rv">Clavier, souris, carte du monde, journal et tchat : Ombreval se joue aussi confortablement sur ordinateur que sur téléphone.</p>
+  <div class="browser rv"><div class="browser__bar"><i></i><i></i><i></i><span class="browser__url">ombreval · studio nobrayn</span></div><div class="browser__view"><img src="img/pc-monde.webp" alt="Le village" data-zoom="img/pc-monde.webp"><img src="img/pc-combat.webp" alt="Le combat" data-zoom="img/pc-combat.webp"><img src="img/pc-classes.webp" alt="Les classes" data-zoom="img/pc-classes.webp"><img src="img/pc-titre.webp" alt="Écran titre" data-zoom="img/pc-titre.webp"></div></div>
+  <div class="tabs"><button>Le village</button><button>Le combat</button><button>Les classes</button><button>Écran titre</button></div></div></section>
+
+<section class="features"><div class="wrap">
+  <p class="kicker rv">Ce qui le rend unique</p>
+  <h2 class="title rv">Le paradis <em>des farmers</em></h2>
+  <div class="feats"><div class="feat rv"><span class="feat__ic">⚔️</span><h3>Combat tactique</h3><p>Points d&#x27;action, points de mouvement, ligne de vue et placement, au tour par tour.</p></div><div class="feat rv"><span class="feat__ic">🏰</span><h3>Six donjons en instance</h3><p>Deux salles à nettoyer, un boss et ses sbires, et un trésor épique garanti à chaque victoire.</p></div><div class="feat rv"><span class="feat__ic">👑</span><h3>Des monstres royaux</h3><p>Des versions couronnées et coriaces rôdent pour les plus téméraires.</p></div><div class="feat rv"><span class="feat__ic">🪓</span><h3>Trois métiers</h3><p>Bûcheron, mineur, alchimiste : récolte, fabrique, vends.</p></div><div class="feat rv"><span class="feat__ic">🛡️</span><h3>Panoplies et succès</h3><p>Complète tes panoplies, remplis ton bestiaire, débloque des succès.</p></div><div class="feat rv"><span class="feat__ic">🎵</span><h3>Une musique par région</h3><p>Chaque région a sa propre musique, qui change en fondu quand tu passes de l&#x27;une à l&#x27;autre.</p></div><div class="feat rv"><span class="feat__ic">💃</span><h3>Exprime-toi</h3><p>Bisou, dab, jonglage, bouquet de fleurs : des émotes pour montrer ton style.</p></div><div class="feat rv"><span class="feat__ic">🧸</span><h3>Graphismes « jouet »</h3><p>Personnages, monstres et décors modélisés en 3D sous Blender.</p></div><div class="feat rv"><span class="feat__ic">🎁</span><h3>Gratuit, sans pay-to-win</h3><p>Stats, équipements et donjons restent accessibles à tous.</p></div></div>
+</div></section>
+
+
+<section class="classes" style="padding-top:0"><div class="wrap">
+  <p class="kicker rv">Deux classes</p>
+  <h2 class="title rv">Deux styles, <em>à toi de choisir</em></h2>
+  <div class="cls">
+    <div class="cl rv"><img src="img/sprite-lamebrise.webp" alt="Lamebrise"><div><small>Bretteur du vent</small><h3>Lamebrise</h3><p>Il bondit au contact et repousse ses ennemis. Pour ceux qui aiment frapper fort et de près.</p></div></div>
+    <div class="cl rv"><img src="img/sprite-sylvoracle.webp" alt="Sylvoracle"><div><small>Archère des lianes</small><h3>Sylvoracle</h3><p>Elle frappe de loin, entrave et se soigne. Pour ceux qui préfèrent garder leurs distances.</p></div></div>
+  </div>
+</div></section>
+<section class="regions" style="padding-top:0"><div class="wrap">
+  <p class="kicker rv">Six régions</p>
+  <h2 class="title rv">Un monde <em>à explorer</em></h2>
+  <p class="lead rv">Chaque région a ses monstres, sa musique et son ambiance, et cache un donjon gardé par un seigneur redoutable.</p>
+  <div class="zn"><div class="z rv" style="--zc:#8fd16a"><b>01</b><h3>Prairie d'Ombreval</h3><span>Niv. 1 à 4</span></div><div class="z rv" style="--zc:#4f9a5a"><b>02</b><h3>Bois de Mirelune</h3><span>Niv. 3 à 7</span></div><div class="z rv" style="--zc:#e3c98e"><b>03</b><h3>Grève des Galets-Chantants</h3><span>Niv. 5 à 9</span></div><div class="z rv" style="--zc:#d6a24a"><b>04</b><h3>Landes Ambrées</h3><span>Niv. 7 à 11</span></div><div class="z rv" style="--zc:#7aa39a"><b>05</b><h3>Marais Brumeux</h3><span>Niv. 10 à 14</span></div><div class="z rv" style="--zc:#cfe6f5"><b>06</b><h3>Pics de Givrebrume</h3><span>Niv. 13 à 17</span></div></div>
+</div></section>
+<section class="bestiaire" style="padding-top:0"><div class="wrap">
+  <p class="kicker rv">Bestiaire</p>
+  <h2 class="title rv">Ils t'attendent <em>dans les hautes herbes</em></h2>
+  <div class="mons"><figure class="mon rv"><img src="img/sprite-pomelin.webp" alt="Pomelin" loading="lazy"><figcaption>Pomelin</figcaption></figure><figure class="mon rv"><img src="img/sprite-bourdon.webp" alt="Bourdonnet" loading="lazy"><figcaption>Bourdonnet</figcaption></figure><figure class="mon rv"><img src="img/sprite-champi.webp" alt="Champifouine" loading="lazy"><figcaption>Champifouine</figcaption></figure><figure class="mon rv"><img src="img/sprite-crab.webp" alt="Crabouille" loading="lazy"><figcaption>Crabouille</figcaption></figure><figure class="mon rv"><img src="img/sprite-ronce.webp" alt="Ronceau" loading="lazy"><figcaption>Ronceau</figcaption></figure><figure class="mon rv"><img src="img/sprite-crapaud.webp" alt="Crapaudoc" loading="lazy"><figcaption>Crapaudoc</figcaption></figure><figure class="mon rv"><img src="img/sprite-follet.webp" alt="Feu-Follet" loading="lazy"><figcaption>Feu-Follet</figcaption></figure><figure class="mon rv"><img src="img/sprite-givrelin.webp" alt="Givrelin" loading="lazy"><figcaption>Givrelin</figcaption></figure><figure class="mon rv"><img src="img/sprite-cornegel.webp" alt="Cornegel" loading="lazy"><figcaption>Cornegel</figcaption></figure></div>
+  <p class="kicker rv" style="margin-top:70px">Les seigneurs des donjons</p>
+  <div class="mons boss"><figure class="mon rv"><img src="img/sprite-reine.webp" alt="Reine Pomelinne" loading="lazy"><figcaption>Reine Pomelinne</figcaption></figure><figure class="mon rv"><img src="img/sprite-mycel.webp" alt="Mycéliarque" loading="lazy"><figcaption>Mycéliarque</figcaption></figure><figure class="mon rv"><img src="img/sprite-kraboss.webp" alt="Kraboss le Nacré" loading="lazy"><figcaption>Kraboss le Nacré</figcaption></figure><figure class="mon rv"><img src="img/sprite-ronceroi.webp" alt="Ronceroi" loading="lazy"><figcaption>Ronceroi</figcaption></figure><figure class="mon rv"><img src="img/sprite-gobeur.webp" alt="Gobe-Brume Ancestral" loading="lazy"><figcaption>Gobe-Brume Ancestral</figcaption></figure><figure class="mon rv"><img src="img/sprite-cornegivre.webp" alt="Cornegivre le Colossal" loading="lazy"><figcaption>Cornegivre le Colossal</figcaption></figure></div>
+</div></section>
+
+<section class="evolution"><div class="wrap">
+  <p class="kicker rv">Évolution</p>
+  <h2 class="title rv">Onze versions <em>et ça continue</em></h2>
+  <p class="lead rv">Ombreval a d'abord grandi en prototype avant d'arriver dans sa version 11, ouverte en bêta privée en novembre 2026.</p>
+  <div class="tl"><div class="tl__fill"></div><div class="tl__item"><p class="tl__date">Versions 1 à 10</p><h3>Le prototype prend forme</h3><ul><li>Monde ouvert</li><li>Combat au tour par tour</li><li>Quêtes, métiers et artisanat</li></ul></div><div class="tl__item"><p class="tl__date">18 novembre 2026</p><h3>Version 11</h3><ul><li>Jeu complet</li><li>Graphismes 3D modélisés sous Blender</li><li>Héros animé avec équipement visible</li></ul></div><div class="tl__item"><p class="tl__date">18 novembre</p><h3>Bêta privée</h3><ul><li>Ouverture aux premiers testeurs</li><li>Réglage de la vitesse de déplacement</li></ul></div><div class="tl__item"><p class="tl__date">18 novembre</p><h3>Donjons et fluidité</h3><ul><li>Six donjons en instance</li><li>Déplacements en courbe</li><li>Animations d&#x27;attente fluides</li></ul></div></div>
+</div></section>
+
+<section class="roadmap" style="padding-top:0"><div class="wrap">
+  <p class="kicker rv">Et ensuite ?</p>
+  <h2 class="title rv">Les prochaines <em>étapes</em></h2>
+  <div class="road"><div class="rv"><small>Envisagé</small><h3>Choix homme / femme</h3><p>Une version homme et une version femme pour chaque classe.</p></div><div class="rv"><small>Envisagé</small><h3>Huit orientations</h3><p>Un héros qui se tourne dans les huit directions.</p></div><div class="rv"><small>En cours</small><h3>Mobile aux petits oignons</h3><p>Glisser-déposer des sorts et pincement de la carte encore plus agréables sur téléphone.</p></div></div>
+</div></section>
+
+<section class="outro"><div class="wrap">
+  <h2 class="display rv">Forge <em>ta légende</em></h2>
+  <p class="rv">Ombreval est en bêta privée. Écris-nous pour rejoindre les premiers aventuriers.</p>
+  <div class="ctas rv" style="justify-content:center"><a class="btn btn--main" href="mailto:contact@studio-nobrayn.fr?subject=B%C3%AAta%20Ombreval">Rejoindre la bêta <span>→</span></a></div>
+  <div class="others"><a class="other" href="../cinder/"><img src="../cinder/img/icone.webp" alt=""><div><b>Cinder</b><span>Jeu de cartes de la taverne</span></div></a><a class="other" href="../magnetic/"><img src="../magnetic/img/icone.webp" alt=""><div><b>Magnetic</b><span>Puzzle au néon</span></div></a></div>
+</div></section>
+</main>
+
+<footer class="foot"><span>© 2026 Studio Nobrayn</span><a href="../">Toutes nos apps</a><a href="../mentions-legales.html">Mentions légales</a></footer>
+<div class="lb" aria-hidden="true"><img alt=""></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+addEventListener('scroll',()=>$('.header').classList.toggle('scrolled',scrollY>40),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.rv,.tl__item').forEach(el=>io.observe(el));
+/* compteurs */
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);const el=e.target,end=+el.dataset.count,suf=el.dataset.suf||'';let t0=null;
+ const step=t=>{if(!t0)t0=t;const p=Math.min(1,(t-t0)/1400),v=Math.round(end*(1-Math.pow(1-p,3)));el.textContent=v+suf;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}),{threshold:.6});
+$$('[data-count]').forEach(el=>co.observe(el));
+/* citation mot à mot */
+$$('.quote').forEach(q=>{const walk=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t))f.append(t);else{const s=document.createElement('span');s.className='w';s.textContent=t;f.append(s)}});c.replaceWith(f)}else walk(c)});walk(q)});
+const qw=$$('.quote .w');
+/* frise */
+const tl=$('.tl'),fill=$('.tl__fill');
+function onScroll(){const vh=innerHeight;
+ $$('.quote').forEach(q=>{const r=q.getBoundingClientRect(),ws=q.querySelectorAll('.w'),p=Math.min(1,Math.max(0,(vh*.85-r.top)/(r.height+vh*.3)));const n=Math.round(p*ws.length);ws.forEach((w,i)=>w.classList.toggle('on',i<n))});
+ if(tl){const r=tl.getBoundingClientRect();const p=Math.min(1,Math.max(0,(vh*.6-r.top)/r.height));fill.style.height=(p*(r.height-12))+'px'}
+ const ph=$('.phones');if(ph&&scrollY<innerHeight){ph.style.transform=`translateY(${scrollY*.15}px)`}
+}
+addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});onScroll();
+/* galerie : glisser + boutons */
+$$('.gal').forEach(g=>{let down=false,sx=0,sl=0,moved=0;
+ g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=0;sx=e.clientX;sl=g.scrollLeft;g.classList.add('drag')});
+ addEventListener('pointermove',e=>{if(!down)return;moved=Math.abs(e.clientX-sx);g.scrollLeft=sl-(e.clientX-sx)});
+ addEventListener('pointerup',()=>{if(!down)return;down=false;g.classList.remove('drag')});
+ g.addEventListener('click',e=>{if(moved>6){e.stopPropagation();e.preventDefault()}},true);
+ const nav=g.previousElementSibling&&g.previousElementSibling.querySelector('.galnav');
+ if(nav){nav.querySelector('[data-d="-1"]').onclick=()=>g.scrollBy({left:-320,behavior:'smooth'});nav.querySelector('[data-d="1"]').onclick=()=>g.scrollBy({left:320,behavior:'smooth'})}});
+/* écran PC à onglets */
+$$('.pcshow').forEach(b=>{const imgs=[...b.querySelectorAll('.browser__view img')],tabs=[...b.querySelectorAll('.tabs button')];let i=0,timer;
+ const go=k=>{i=k;imgs.forEach((im,j)=>im.classList.toggle('on',j===k));tabs.forEach((t,j)=>t.classList.toggle('on',j===k))};
+ tabs.forEach((t,k)=>t.onclick=()=>{go(k);clearInterval(timer)});timer=setInterval(()=>go((i+1)%imgs.length),4200);go(0)});
+/* zoom */
+const lb=$('.lb'),lbi=lb.querySelector('img');
+document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){lbi.src=z.dataset.zoom||z.querySelector('img').src;lb.classList.add('open')}});
+lb.onclick=()=>lb.classList.remove('open');addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open')});
+
+</script>
+</body>
+</html>
