@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentions légales — Studio Nobrayn</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d0d">
+<style>
+@font-face{font-family:'Unbounded';src:url('fonts/unbounded-latin-800-normal.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Unbounded';src:url('fonts/unbounded-latin-600-normal.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('fonts/space-grotesk-latin-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('fonts/space-grotesk-latin-700-normal.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{--ink:#0d0d0d;--paper:#f1eee6;--acid:#d4ff3a;--muted:#8a877f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--paper);font-family:'Space Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:inherit}
+::selection{background:var(--acid);color:var(--ink)}
+.header{display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,2.4vw,28px) clamp(20px,3vw,40px)}
+.logo{font-family:'Unbounded',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.03em;text-decoration:none}
+.back{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;display:inline-flex;gap:10px;transition:gap .3s}
+.back:hover{gap:16px;color:var(--acid)}
+main{max-width:880px;margin:0 auto;padding:clamp(60px,10vw,120px) clamp(20px,3vw,40px) 80px}
+h1{font-family:'Unbounded',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(44px,8vw,110px);line-height:.88;letter-spacing:-.06em;margin-bottom:24px}
+.updated{color:var(--muted);font-size:14px;margin-bottom:clamp(50px,8vw,90px)}
+section{border-top:1.5px solid #2c2c2a;padding:34px 0 38px;display:grid;grid-template-columns:200px 1fr;gap:24px}
+h2{font-family:'Unbounded',sans-serif;font-weight:600;font-size:15px;letter-spacing:-.02em;color:var(--acid)}
+section p+p,section ul{margin-top:12px}
+ul{padding-left:20px}
+strong{font-weight:700}
+.todo{background:var(--acid);color:var(--ink);padding:0 6px;border-radius:4px;font-weight:700}
+footer{max-width:880px;margin:0 auto;padding:30px clamp(20px,3vw,40px) 50px;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+@media (max-width:640px){section{grid-template-columns:1fr;gap:10px}}
+</style>
+</head>
+<body>
+<header class="header">
+  <a href="./" class="logo">Studio Nobrayn</a>
+  <a href="./" class="back">← Retour au site</a>
+</header>
+
+<main>
+  <h1>Mentions<br>légales</h1>
+  <p class="updated">Dernière mise à jour : décembre 2026</p>
+
+  <section>
+    <h2>Éditeur du site</h2>
+    <div>
+      <p>Le site <strong>studio-nobrayn.fr</strong> est édité par <strong>Studio Nobrayn</strong>, <span class="todo">[forme juridique : micro-entreprise, SASU, SARL…]</span><span class="todo">[au capital de … €, à supprimer si micro-entreprise]</span>.</p>
+      <p>Siège social : <span class="todo">[adresse complète]</span><br>
+      SIREN : <span class="todo">[numéro SIREN]</span> — <span class="todo">[RCS Ville, si société]</span><br>
+      N° TVA intracommunautaire : <span class="todo">[numéro, ou à supprimer si non assujetti]</span></p>
+      <p>Contact : <a href="mailto:contact@studio-nobrayn.fr">contact@studio-nobrayn.fr</a><br>
+      Téléphone : <span class="todo">[numéro de téléphone]</span></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Directeur de la publication</h2>
+    <div><p><span class="todo">[Prénom Nom]</span>, en qualité de <span class="todo">[fonction : gérant, président, entrepreneur…]</span>.</p></div>
+  </section>
+
+  <section>
+    <h2>Hébergeur</h2>
+    <div>
+      <p><strong>OVH SAS</strong>, société par actions simplifiée au capital de 50 000 000 €<br>
+      RCS Lille Métropole 424 761 419 00045<br>
+      Siège social : 2 rue Kellermann, 59100 Roubaix, France<br>
+      Téléphone : +33 9 72 10 10 07 — <a href="https://www.ovhcloud.com/fr/" target="_blank" rel="noopener">www.ovhcloud.com</a></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Propriété intellectuelle</h2>
+    <div>
+      <p>L'ensemble des contenus de ce site (textes, visuels, logos, noms et visuels des applications, mise en page) est la propriété exclusive de Studio Nobrayn, sauf mention contraire. Toute reproduction, représentation ou adaptation, totale ou partielle, sans autorisation écrite préalable est interdite.</p>
+      <p>Les marques App Store et Google Play appartiennent respectivement à Apple Inc. et Google LLC.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Données personnelles</h2>
+    <div>
+      <p>Ce site ne comporte aucun formulaire, ne dépose aucun cookie et n'utilise aucun outil de mesure d'audience ou de publicité. Les polices de caractères sont hébergées directement sur le site : aucune donnée n'est transmise à un service tiers lors de votre visite.</p>
+      <p>Si vous nous écrivez par e-mail, les informations transmises (adresse e-mail, contenu du message) sont utilisées uniquement pour vous répondre et ne sont jamais cédées à des tiers. Elles sont conservées le temps nécessaire au traitement de votre demande.</p>
+      <p>Conformément au Règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés, vous disposez d'un droit d'accès, de rectification, d'effacement et d'opposition sur vos données. Pour l'exercer, écrivez à <a href="mailto:contact@studio-nobrayn.fr">contact@studio-nobrayn.fr</a>. Vous pouvez également introduire une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">www.cnil.fr</a>).</p>
+      <p>Les données collectées par nos applications mobiles sont régies par la politique de confidentialité propre à chaque application, accessible depuis sa fiche sur l'App Store ou Google Play.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Liens externes</h2>
+    <div><p>Ce site contient des liens vers des sites tiers (App Store, Google Play…). Studio Nobrayn n'exerce aucun contrôle sur ces sites et décline toute responsabilité quant à leur contenu.</p></div>
+  </section>
+
+  <section>
+    <h2>Crédits</h2>
+    <div><p>Conception et réalisation : Studio Nobrayn. Polices : Unbounded et Space Grotesk, sous licence SIL Open Font License.</p></div>
+  </section>
+</main>
+
+<footer>© 2026 Studio Nobrayn</footer>
+</body>
+</html>
